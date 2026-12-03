@@ -1,20 +1,17 @@
-import axios from 'axios';
-
-const allowedDomains = 'https://jsonplaceholder.typicode.com';
+import axios from "axios";
 
 const api = axios.create({
-  baseURL: allowedDomains
+    baseURL: "http://localhost:3000"
 });
 
 api.interceptors.request.use((config) => {
+    const token = localStorage.getItem("token");
 
-  const url = new URL(config.url, config.baseURL);
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
 
-  if (url.origin !== allowedDomains) {
-    throw new Error("Domain not allowed");
-  }
-
-  return config;
+    return config;
 });
 
 export default api;
