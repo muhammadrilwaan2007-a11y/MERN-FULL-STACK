@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import {
@@ -8,16 +9,23 @@ import {
     deleteResource
 } from "../controller/resourceController.js";
 
-import authMiddleware from "../middleware/authMiddleware.js";
+import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-router.use(authMiddleware);
+// GET all resources
+router.get("/", protect, getResources);
 
-router.post("/", addResource);
-router.get("/", getResources);
-router.get("/:id", getResourceById);
-router.put("/:id", updateResource);
-router.delete("/:id", deleteResource);
+// GET resource by ID
+router.get("/:id", protect, getResourceById);
+
+// CREATE resource
+router.post("/", protect, addResource);
+
+// UPDATE resource
+router.put("/:id", protect, updateResource);
+
+// DELETE resource
+router.delete("/:id", protect, deleteResource);
 
 export default router;

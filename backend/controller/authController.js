@@ -60,11 +60,14 @@ export const registerUser = async (req, res, next) => {
 
 
 // LOGIN
+
 export const loginUser = async (req, res, next) => {
     try {
         const { email, password } = req.body;
 
-        const user = await User.findOne({ email });
+        const user = await User.findOne({
+            email: email.toLowerCase().trim()
+        });
 
         if (!user) {
             return res.status(401).json({
@@ -91,10 +94,16 @@ export const loginUser = async (req, res, next) => {
             { expiresIn: "1d" }
         );
 
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: false,
+            sameSite: "lax",
+            maxAge: 24 * 60 * 60 * 1000
+        });
+
         res.status(200).json({
             success: true,
             message: "Login successful",
-            token,
             user: {
                 id: user._id,
                 name: user.name,
@@ -107,6 +116,7 @@ export const loginUser = async (req, res, next) => {
         next(error);
     }
 };
+
 
 
 // GET LOGGED-IN USER
@@ -124,6 +134,25 @@ export const getProfile = async (req, res, next) => {
         res.status(200).json({
             success: true,
             data: user
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+// LOGOUT
+export const logoutUser = async (req, res, next) => {
+    try {
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: false,
+            sameSite: "lax"
+        });
+
+        res.status(200).json({
+            success: true,
+            message: "Logout successful"
         });
 
     } catch (error) {
